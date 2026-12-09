@@ -39,7 +39,10 @@ PNG는 작업면 해상도의 3배로 저장합니다.
 
 ## 배포
 
-이 폴더의 수정은 로컬에만 반영되며 기존 사이트를 자동 변경하지 않습니다.
+공개 사이트: https://jihee2217.github.io/wooyeon/
+
+`main` 브랜치에 코드를 push하면 GitHub Actions가 테스트와 빌드를 실행한 뒤 GitHub Pages에 자동 배포합니다.
+로컬에서 수정만 한 내용은 push하기 전까지 공개 사이트에 반영되지 않습니다.
 GitHub 저장소: https://github.com/jihee2217/wooyeon
 
 ## 요소 그룹핑
