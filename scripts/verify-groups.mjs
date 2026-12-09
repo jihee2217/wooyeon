@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import ts from 'typescript';
+const transpile=p=>ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const engineURL='data:text/javascript;base64,'+Buffer.from(transpile('src/engine.ts')).toString('base64');
+const groupURL='data:text/javascript;base64,'+Buffer.from(transpile('src/groups.ts').replace("'./engine'",JSON.stringify(engineURL))).toString('base64');
+const{createLayer,dimensions,layerBounds,migrateScene}=await import(engineURL);const{memberIds,selectionProxy,transformSelection}=await import(groupURL);
+const a=createLayer({id:'a',width:120,height:80,offsetX:-100,rotation:25,groupId:'g'}),b=createLayer({id:'b',width:80,height:120,offsetX:100,offsetY:40,groupId:'g',boundary:'자유형태',points:[{x:0,y:0},{x:1,y:0},{x:.5,y:1}]}),other=createLayer({id:'c',width:60,height:70});
+const scene={ratio:'1:1',background:{...a},layers:[a,other,b]},snapshot=JSON.stringify(scene),[w,h]=dimensions(scene);
+assert.deepEqual(memberIds(scene,'a'),['a','b']);const proxy=selectionProxy(scene,['a','b']),box=layerBounds(proxy,w,h);
+const moved=transformSelection(scene,['a','b'],box.cx,box.cy,40,-20);assert.equal(moved.layers[0].offsetX,a.offsetX+40);assert.equal(moved.layers[2].offsetY,b.offsetY-20);assert.equal(moved.layers[1],other);
+const scaled=transformSelection(scene,['a','b'],box.cx,box.cy,0,0,2);assert.equal(scaled.layers[0].width,240);assert.equal(scaled.layers[2].height,240);assert.equal(scaled.layers[2].offsetX-scaled.layers[0].offsetX,400);assert.equal(scaled.layers[0].rotation,25);
+const rotated=transformSelection(scene,['a','b'],box.cx,box.cy,0,0,1,90);assert.equal(rotated.layers[0].rotation,115);assert.ok(Math.abs(Math.hypot(rotated.layers[0].offsetX-rotated.layers[2].offsetX,rotated.layers[0].offsetY-rotated.layers[2].offsetY)-Math.hypot(200,40))<1e-8);
+assert.equal(JSON.stringify(scene),snapshot);assert.equal(migrateScene(JSON.parse(JSON.stringify(scaled))).layers[0].groupId,'g');assert.deepEqual(scaled.layers.map(l=>l.id),['a','c','b']);
+console.log('PASS: group membership, rotated bounds, collective move/scale/rotate, unchanged unrelated layers and stack order, persistence, immutable undo snapshot');
