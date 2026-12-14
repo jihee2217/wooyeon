@@ -1155,12 +1155,15 @@ function createSvgContext(w: number, h: number) {
       state.lineJoin = v;
     },
     save() {
-      stack.push({ ...state, ctm: [...state.ctm] as SvgMat, clipDepth: 0 });
+      stack.push(state);
+      state = { ...state, ctm: [...state.ctm] as SvgMat, clipDepth: 0 };
     },
     restore() {
-      for (let i = 0; i < state.clipDepth; i++) body.push('</g>');
       const prev = stack.pop();
-      if (prev) state = prev;
+      if (!prev) return;
+      // Only close clips opened since the matching save, never the parent layer.
+      for (let i = 0; i < state.clipDepth; i++) body.push('</g>');
+      state = prev;
     },
     translate(x: number, y: number) {
       state.ctm = mul(state.ctm, [1, 0, 0, 1, x, y]);
@@ -1326,8 +1329,9 @@ function createSvgContext(w: number, h: number) {
   return {
     ctx: ctx as unknown as CanvasRenderingContext2D,
     toString() {
-      const defsBlock = defs.length ? `<defs>${defs.join('')}</defs>` : '';
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defsBlock}${body.join('')}</svg>`;
+      const artboard = `<clipPath id="artboard" clipPathUnits="userSpaceOnUse"><rect width="${w}" height="${h}"/></clipPath>`;
+      const defsBlock = `<defs>${artboard}${defs.join('')}</defs>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defsBlock}<g clip-path="url(#artboard)">${body.join('')}</g></svg>`;
     },
   };
 }

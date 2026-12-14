@@ -89,6 +89,27 @@ const closeG = (svg.match(/<\/g>/g) || []).length;
 assert.equal(openG, closeG);
 assert.ok(openG >= 2);
 
+// A motif save/restore must not close the layer clip after its first repetition.
+assert.ok(svg.includes('<g clip-path="url(#artboard)">'));
+const clipped = example(0);
+clipped.background.visible = false;
+clipped.ratio = '3:2';
+clipped.layers = [createLayer({
+  boundary: '타원', width: 450, height: 300, boundaryLine: 0,
+  pattern: '장식 패턴', motif: '사탕', spacing: 50, motifSize: 44,
+})];
+const isolated = createCanvas(900, 600);
+isolated.getContext('2d').drawImage(await loadImage(Buffer.from(sceneToSVG(clipped))), 0, 0);
+const pixels = isolated.getContext('2d').getImageData(0, 0, 900, 600).data;
+assert.equal(pixels[(300 * 900 + 450) * 4 + 3], 255);
+for (let y = 0; y < 600; y++) {
+  for (let x = 0; x < 900; x++) {
+    if (((x - 450) / 225) ** 2 + ((y - 300) / 150) ** 2 > 1.05) {
+      assert.equal(pixels[(y * 900 + x) * 4 + 3], 0, `Motif outside ellipse at ${x},${y}`);
+    }
+  }
+}
+
 // Every motif exports valid SVG without errors
 for (const kind of motifs) {
   const ms = example(3);

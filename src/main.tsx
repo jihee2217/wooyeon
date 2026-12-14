@@ -966,8 +966,13 @@ function App() {
     const c = el.getContext('2d')!;
     c.scale(3, 3);
     render(c, s);
-    el.toBlob(blob => {
-      if (!blob) return;
+    el.toBlob(async blob => {
+      const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+      const bytes = blob && new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+      if (!blob || !bytes || !signature.every((byte, i) => bytes[i] === byte)) {
+        notify('PNG 파일을 만들지 못했습니다. 다시 저장해 주세요.');
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -975,7 +980,7 @@ function App() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       notify(`${w * 3} × ${h * 3} PNG 저장 완료`);
-    });
+    }, 'image/png');
   }
 
   const point = (e: React.PointerEvent) => {
