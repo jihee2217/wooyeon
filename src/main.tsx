@@ -1610,6 +1610,9 @@ function App() {
   return (
     <>
       <header>
+        <a className="brand" href="#">
+          <img src={new URL('./wooyeon.svg', import.meta.url).href} alt="우연의 선반" width="468" height="284" />
+        </a>
         <div className="project">
           <input
             className="project-name-input"
@@ -1652,9 +1655,6 @@ function App() {
             <Icon name="download" /> <span>PNG</span>
           </button>
         </div>
-        <a className="brand" href="#">
-          <img src={new URL('./wooyeon.svg', import.meta.url).href} alt="우연의 선반" width="468" height="284" />
-        </a>
       </header>
 
       <div className="mobile-tabs">
