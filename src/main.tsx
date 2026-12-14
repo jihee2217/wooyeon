@@ -63,14 +63,6 @@ function Icon({ name }: { name: string }) {
         <path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4" />
       </>
     ),
-    mark: (
-      <>
-        <rect x="3" y="3" width="7" height="7" rx="2" />
-        <circle cx="17.5" cy="6.5" r="3.5" />
-        <path d="m6.5 14 4 7h-8Z" />
-        <rect x="14" y="14" width="7" height="7" rx="2" />
-      </>
-    ),
     eye: (
       <>
         <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
@@ -1618,14 +1610,6 @@ function App() {
   return (
     <>
       <header>
-        <a className="brand" href="#">
-          <span className="brand-icon">
-            <Icon name="mark" />
-          </span>
-          <span>
-            우연의 선반<small>SHOWA GRAPHIC STUDIO</small>
-          </span>
-        </a>
         <div className="project">
           <input
             className="project-name-input"
@@ -1668,6 +1652,9 @@ function App() {
             <Icon name="download" /> <span>PNG</span>
           </button>
         </div>
+        <a className="brand" href="#">
+          <img src={new URL('./wooyeon.svg', import.meta.url).href} alt="우연의 선반" width="468" height="284" />
+        </a>
       </header>
 
       <div className="mobile-tabs">
